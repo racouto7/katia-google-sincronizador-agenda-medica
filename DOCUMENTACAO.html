@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        color: #202124;
+        padding: 24px;
+        max-width: 850px;
+        margin: auto;
+        background-color: #ffffff;
+      }
+      h1 { 
+        color: #1a73e8; 
+        border-bottom: 2px solid #1a73e8; 
+        padding-bottom: 8px; 
+      }
+      h2 { 
+        color: #3c4043; 
+        margin-top: 28px; 
+        border-bottom: 1px solid #dadce0;
+        padding-bottom: 4px;
+      }
+      code { 
+        background-color: #f1f3f4; 
+        color: #c5221f;
+        padding: 2px 6px; 
+        border-radius: 4px; 
+        font-family: Consolas, monospace; 
+        font-size: 0.95em;
+      }
+      pre { 
+        background-color: #f8f9fa; 
+        border: 1px solid #dadce0; 
+        padding: 12px; 
+        border-radius: 6px; 
+        overflow-x: auto; 
+      }
+      table { 
+        border-collapse: collapse; 
+        width: 100%; 
+        margin-top: 12px; 
+        margin-bottom: 16px;
+      }
+      th, td { 
+        border: 1px solid #dadce0; 
+        text-align: left; 
+        padding: 10px 14px; 
+      }
+      th { 
+        background-color: #f8f9fa; 
+        color: #202124;
+      }
+      .badge {
+        display: inline-block;
+        background-color: #e6f4ea;
+        color: #137333;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.85em;
+        font-weight: bold;
+      }
+      ul, ol { 
+        padding-left: 22px; 
+      }
+      li {
+        margin-bottom: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Agente de Sincronização de Agenda Médica</h1>
+    <span class="badge">Status: Operacional</span>
+
+    <h2>1. Visão Geral</h2>
+    <p>Automação em nuvem via Google Apps Script projetada para escanear a agenda pessoal, filtrar compromissos médicos nos próximos 7 dias, convidar o e-mail de trabalho correspondente e gerar alertas com telemetria de consumo de cota.</p>
+
+    <h2>2. Fluxo de Execução</h2>
+    <ol>
+      <li><strong>Início do Timer:</strong> Captura o carimbo de data/hora (<em>timestamp</em>) inicial para auditoria de desempenho.</li>
+      <li><strong>Leitura de Eventos:</strong> Consulta o Google Calendar padrão entre <code>hoje</code> e <code>hoje + 7 dias</code>.</li>
+      <li><strong>Filtro Semântico:</strong> Analisa título e descrição com base em termos de saúde pré-definidos.</li>
+      <li><strong>Idempotência:</strong> Ignora eventos onde o e-mail de trabalho já está na lista de participantes (<em>attendees</em>).</li>
+      <li><strong>Atualização e Envio:</strong> Insere o e-mail corporativo no evento e envia convite de presença.</li>
+      <li><strong>Telemetria:</strong> Calcula o tempo total de execução, verifica a cota de e-mails do dia e dispara e-mail de resumo.</li>
+    </ol>
+
+    <h2>3. Configurações Principais</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Parâmetro</th>
+          <th>Tipo</th>
+          <th>Descrição</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>WORK_EMAIL</code></td>
+          <td>String</td>
+          <td>Endereço corporativo que receberá os convites e o relatório de execução.</td>
+        </tr>
+        <tr>
+          <td><code>PALAVRAS_CHAVE</code></td>
+          <td>Array</td>
+          <td>Lista de termos para detecção de consultas, exames, dentista e terapias.</td>
+        </tr>
+        <tr>
+          <td><code>Acionador (Trigger)</code></td>
+          <td>Time-driven</td>
+          <td>Agendamento automático diário (contador por dia).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Métricas e Monitoramento de Cotas (Free Tier)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Métrica Monitorada</th>
+          <th>Limite Oficial Google</th>
+          <th>Consumo Médio Deste Script</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Envio de e-mails diários</strong></td>
+          <td>100 destinatários / dia</td>
+          <td>1 e-mail / dia (apenas se houver novidades)</td>
+        </tr>
+        <tr>
+          <td><strong>Tempo por execução</strong></td>
+          <td>6 minutos (360 segundos)</td>
+          <td>~ 1.0 a 2.5 segundos</td>
+        </tr>
+        <tr>
+          <td><strong>Tempo total de execução</strong></td>
+          <td>90 minutos / dia</td>
+          <td>&lt; 0.05 minutos / dia</td>
+        </tr>
+        <tr>
+          <td><strong>Requisições Calendar API</strong></td>
+          <td>1.000.000 / dia</td>
+          <td>2 a 5 chamadas / dia</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>5. Serviços Google Utilizados</h2>
+    <ul>
+      <li><strong>CalendarApp:</strong> Leitura e manipulação de eventos da agenda principal.</li>
+      <li><strong>GmailApp / MailApp:</strong> Disparo de e-mails formatados e consulta da cota restante.</li>
+      <li><strong>Utilities:</strong> Formatação de datas e horas considerando o fuso horário (GMT-3).</li>
+    </ul>
+  </body>
+</html>
